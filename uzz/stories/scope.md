@@ -10,6 +10,7 @@ Functional domains:
 - **Section Presentation**: give the `library`, `project`, `skills`, and `stories` folders their dedicated icons while keeping normal folder behaviour.
 - **Dedicated Editor Deck**: dock documents opened from inside `uzz` into a separate editor deck on the right of the IDE.
 - **Knowledge Base Initialization**: create or complete the `uzz` knowledge base of an existing Maven project from the IDE, programmatically (no LLM), equivalent to the `uzzo-init` skill and using the content shipped by the `uzzo-workflow` dependency.
+- **Custom Update Center Opt-In**: prompt the user once on first IDE startup to opt in to the Uzzo Workflow custom NetBeans Update Center for receiving plugin updates.
 
 ## In-Scope Capabilities
 
@@ -34,6 +35,18 @@ Functional domains:
   - [ ] Pre-fill project name, version, summary, repository, and toolchain from the Maven `pom.xml`, with user confirmation; leave unknown values as placeholders.
   - [ ] Offer **Repair Uzzo Knowledge Base** on incomplete knowledge bases and report created, skipped, placeholder, and incomplete items.
 
+* **Custom Update Center Opt-In**:
+  - [ ] Prompt the user on first IDE startup after plugin installation to opt in to the custom update center.
+  - [ ] Re-prompt on each new plugin version installation, but only if the user has not already opted in.
+  - [ ] Register the update center programmatically via `UpdateUnitProviderFactory` only if the user consents.
+  - [ ] Use provider code name `ste.nb.plugins` and display name "Ste Plugin Repository".
+  - [ ] Use catalog URL `https://stefanofornari.github.io/nb-ste-plugins/updates.xml`.
+  - [ ] Track per-version prompt state in preferences (`update_center_ask.<version>=true|false`) to detect new installations and avoid re-prompting for the same version.
+  - [ ] Persist user opt-in choice (`update_center_enabled=true`) so the prompt is never shown again after acceptance.
+  - [ ] Check for existing registration to avoid duplicates if the user added it manually.
+  - [ ] Refresh the catalog asynchronously with a progress handle after registration.
+  - [ ] Provide a programmatic API (`setUpdateCenterEnabled`) to enable/disable the update center later.
+
 ## Out-of-Scope / Future Enhancements
 
 * Initializing non-Maven projects.
@@ -49,6 +62,13 @@ Functional domains:
   - Project Overview: `uzz/project/overview.md`
   - Coding Standard: `uzz/project/coding_standard.md`
   - Development Framework: `uzz/project/development_framework.md`
+
+### Key Dependencies for Custom Update Center
+* **AutoUpdate Services** (`org.netbeans.modules.autoupdate.services`) — `UpdateUnitProvider`, `UpdateUnitProviderFactory`
+* **Dialogs API** (`org.openide.dialogs`) — `DialogDisplayer`, `NotifyDescriptor`
+* **Progress API** (`org.netbeans.api.progress`) — `ProgressHandle`
+* **Utilities API** (`org.openide.util`) — `NbPreferences`, `RequestProcessor`
+* **Window System API** (`org.openide.windows`) — `@OnShowing`
 
 ### Keywords
 - scope

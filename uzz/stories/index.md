@@ -18,6 +18,12 @@
 | project/US-000008 | Repair an Incomplete Knowledge Base and Report the Outcome | DONE |
 | project/US-000009 | Start Coding Standard and Development Framework from the Project Type | TODO |
 
+## Update Center
+
+| id | title | status |
+|----|-------|--------|
+| update-center/US-000010 | Custom Update Center Opt-In | DONE |
+
 ### Keywords
 - stories
 - index
