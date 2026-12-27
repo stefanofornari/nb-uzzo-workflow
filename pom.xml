@@ -52,7 +52,10 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <maven.compiler.release>21</maven.compiler.release>
         <netbeans.version>RELEASE280</netbeans.version>
-        <ikonli.version>12.3.1</ikonli.version>
+        <nb-javafx-toolkit.version>0.1.1-SNAPSHOT</nb-javafx-toolkit.version>
+        <atlantafx.version>2.1.0</atlantafx.version>
+        <javafx.version>23.0.2</javafx.version>
+        <ikonli.version>12.4.0</ikonli.version>
         <junit.version>5.10.2</junit.version>
         <assertj.version>3.27.7</assertj.version>
         <project.license.name>Apache License, Version 2.0</project.license.name>
@@ -88,18 +91,59 @@
             <version>0.0.0</version>
         </dependency>
         <dependency>
+            <groupId>com.github.stefanofornari</groupId>
+            <artifactId>nb-javafx-toolkit</artifactId>
+            <version>${nb-javafx-toolkit.version}</version>
+            <exclusions>
+                <!-- The toolkit is a NetBeans module and bundles its own
+                     libraries; do not leak its dependencies into this module. -->
+                <exclusion>
+                    <groupId>*</groupId>
+                    <artifactId>*</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
             <groupId>org.kordamp.ikonli</groupId>
             <artifactId>ikonli-swing</artifactId>
             <version>${ikonli.version}</version>
+            <exclusions>
+                <!-- ikonli-core is provided at runtime by nb-javafx-toolkit -->
+                <exclusion>
+                    <groupId>org.kordamp.ikonli</groupId>
+                    <artifactId>ikonli-core</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <!-- Compile-only: at runtime these come from nb-javafx-toolkit's
+             public org.kordamp.ikonli.** packages; ikonli.version must
+             match the toolkit's. -->
+        <dependency>
+            <groupId>org.kordamp.ikonli</groupId>
+            <artifactId>ikonli-core</artifactId>
+            <version>${ikonli.version}</version>
+            <scope>provided</scope>
         </dependency>
         <dependency>
             <groupId>org.kordamp.ikonli</groupId>
             <artifactId>ikonli-materialdesign2-pack</artifactId>
             <version>${ikonli.version}</version>
+            <scope>provided</scope>
         </dependency>
         <dependency>
             <groupId>org.netbeans.api</groupId>
             <artifactId>org-netbeans-api-annotations-common</artifactId>
+            <version>${netbeans.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-graphics</artifactId>
+            <version>${javafx.version}</version>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.netbeans.api</groupId>
+            <artifactId>org-netbeans-libs-javafx</artifactId>
             <version>${netbeans.version}</version>
         </dependency>
         <dependency>
@@ -185,6 +229,19 @@
             <scope>test</scope>
         </dependency>
         <dependency>
+            <!-- Toolkit classes referenced at runtime by tests run on a flat classpath. -->
+            <groupId>io.github.mkpaz</groupId>
+            <artifactId>atlantafx-base</artifactId>
+            <version>${atlantafx.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-controls</artifactId>
+            <version>${javafx.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
             <groupId>com.github.stefanofornari</groupId>
             <artifactId>xtest-netbeans</artifactId>
             <version>0.0.0</version>
@@ -195,6 +252,14 @@
 
     <build>
         <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <!-- JDK 23+ disables implicit annotation processing; NbBundle.Messages needs it -->
+                    <proc>full</proc>
+                </configuration>
+            </plugin>
             <plugin>
                 <groupId>org.apache.netbeans.utilities</groupId>
                 <artifactId>nbm-maven-plugin</artifactId>

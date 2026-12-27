@@ -38,13 +38,9 @@ Functional domains:
 * **Custom Update Center Opt-In**:
   - [ ] Prompt the user on first IDE startup after plugin installation to opt in to the custom update center.
   - [ ] Re-prompt on each new plugin version installation, but only if the user has not already opted in.
-  - [ ] Register the update center programmatically via `UpdateUnitProviderFactory` only if the user consents.
-  - [ ] Use provider code name `ste.nb.plugins` and display name "Ste Plugin Repository".
-  - [ ] Use catalog URL `https://stefanofornari.github.io/nb-ste-plugins/updates.xml`.
-  - [ ] Track per-version prompt state in preferences (`update_center_ask.<version>=true|false`) to detect new installations and avoid re-prompting for the same version.
-  - [ ] Persist user opt-in choice (`update_center_enabled=true`) so the prompt is never shown again after acceptance.
-  - [ ] Check for existing registration to avoid duplicates if the user added it manually.
-  - [ ] Refresh the catalog asynchronously with a progress handle after registration.
+  - [ ] Use the common registration from the JavaFX Toolkit (`ste.netbeans.javafx.UpdateCenterOptIn`), with display name "Ste Plugin Repository".
+  - [ ] Use catalog URL `https://stefanofornari.github.io/nb-ste-plugins/updates.xml`, shared with other Ste plugins.
+  - [ ] Share the update center and the user's answer with other plugins using the same URL.
   - [ ] Provide a programmatic API (`setUpdateCenterEnabled`) to enable/disable the update center later.
 
 ## Out-of-Scope / Future Enhancements
@@ -64,10 +60,7 @@ Functional domains:
   - Development Framework: `uzz/project/development_framework.md`
 
 ### Key Dependencies for Custom Update Center
-* **AutoUpdate Services** (`org.netbeans.modules.autoupdate.services`) — `UpdateUnitProvider`, `UpdateUnitProviderFactory`
-* **Dialogs API** (`org.openide.dialogs`) — `DialogDisplayer`, `NotifyDescriptor`
-* **Progress API** (`org.netbeans.api.progress`) — `ProgressHandle`
-* **Utilities API** (`org.openide.util`) — `NbPreferences`, `RequestProcessor`
+* **JavaFX Toolkit** (`com.github.stefanofornari:nb-javafx-toolkit`) — `ste.netbeans.javafx.UpdateCenterOptIn` for the shared opt-in dialog, registration, and catalog refresh (it brings AutoUpdate Services, Progress API, Utilities API, and Window System API transitively)
 * **Window System API** (`org.openide.windows`) — `@OnShowing`
 
 ### Keywords

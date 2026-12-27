@@ -31,7 +31,9 @@ The project is a single NetBeans module packaged as `nbm` and built with Maven. 
 - `UzzoKnowledgeBaseNode` and `SectionNode` — node implementations. `SectionNode` wraps the four known section folders (`library`, `project`, `skills`, `stories`) and renders their Material Design 2 icons through Ikonli; unknown folders fall back to a plain folder node.
 - `UzzoDeckHook` — an `@OnShowing` hook that listens for opened editor `TopComponent` instances and docks those whose files live under the project's `uzz` folder into the dedicated `uzzoKnowledgeBase` mode declared in `src/main/resources/ste/uzzo/nb/layer.xml`.
 
-The module depends on NetBeans Platform APIs (project UI, filesystems, nodes, windows), Ikonli Swing and Material Design 2 icon packs. Tests are written with JUnit 5 and the `nb-xtest-double` support library.
+- `UpdateCenterSetup` — an `@OnShowing` hook that delegates the opt-in prompt and registration of the Ste Plugin Repository update center to the JavaFX Toolkit (`ste.netbeans.javafx.UpdateCenterOptIn`), sharing the center and the answer with other plugins using the same catalog URL.
+
+The module depends on NetBeans Platform APIs (project UI, filesystems, nodes, windows), Ikonli Swing and Material Design 2 icon packs, and the JavaFX Toolkit (`nb-javafx-toolkit`). Tests are written with JUnit 5 and the `nb-xtest-double` support library.
 
 ### Keywords
 - project

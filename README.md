@@ -32,12 +32,17 @@ into Netbeans.
   (possibly incomplete) Uzzo Knowledge Base node completes the missing structure,
   reports created, skipped, placeholder and incomplete items, and leaves existing
   content untouched. A complete knowledge base is reported as already complete.
+- **Update center opt-in** – on startup, asks once whether to add the Ste Plugin
+  Repository update center, shared with other Ste plugins using the same catalog
+  URL through the JavaFX Toolkit, showing the lamp logo in the dialog.
 
 ## Requirements
 
 - JDK 17+
 - Maven 3.6+
 - NetBeans matching the `netbeans.version` property in `pom.xml`
+- [JavaFX Toolkit for NetBeans](https://github.com/stefanofornari/nb-javafx-toolkit)
+  installed as a module dependency
 
 ## Build and install
 
