@@ -52,7 +52,7 @@ class KnowledgeBaseInitializerTest {
         return ClasspathKnowledgeBaseContent.of(KnowledgeBaseInitializerTest.class.getClassLoader());
     }
 
-    static final class StubContent implements KnowledgeBaseContent {
+    static class StubContent implements KnowledgeBaseContent {
         private final Map<String, String> files;
 
         StubContent(Map<String, String> files) {
@@ -89,10 +89,32 @@ class KnowledgeBaseInitializerTest {
     }
 
     @Test
-    void creates_no_files_directly_under_the_root() throws IOException {
+    void creates_only_the_version_file_directly_under_the_root() throws IOException {
         FileObject uzz = KnowledgeBaseInitializer.initialize(projectDir(), realContent()).root();
 
-        then(Arrays.stream(uzz.getChildren()).filter(FileObject::isData)).isEmpty();
+        then(Arrays.stream(uzz.getChildren()).filter(FileObject::isData).map(FileObject::getNameExt))
+                .containsExactly("version.md");
+    }
+
+    @Test
+    void copies_the_bundled_version_file_verbatim() throws IOException {
+        KnowledgeBaseContent content = realContent();
+
+        FileObject uzz = KnowledgeBaseInitializer.initialize(projectDir(), content).root();
+
+        then(uzz.getFileObject("version.md").asBytes()).isEqualTo(content.read("version.md"));
+        then(KnowledgeBaseVersion.of(uzz)).isEqualTo(KnowledgeBaseVersion.of(content));
+    }
+
+    @Test
+    void keeps_an_existing_version_file() throws IOException {
+        Files.createDirectories(tempDir.resolve("uzz"));
+        Path version = Files.writeString(tempDir.resolve("uzz/version.md"), "**Version**: 0.0.1\n");
+
+        KnowledgeBaseInitializer.Result result = KnowledgeBaseInitializer.initialize(projectDir(), realContent());
+
+        then(version).hasContent("**Version**: 0.0.1\n");
+        then(result.skipped()).contains("version.md");
     }
 
     @Test

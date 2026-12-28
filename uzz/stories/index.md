@@ -17,6 +17,8 @@
 | project/US-000007 | Pre-fill Project Facts from the Maven Project | DONE |
 | project/US-000008 | Repair an Incomplete Knowledge Base and Report the Outcome | DONE |
 | project/US-000009 | Start Coding Standard and Development Framework from the Project Type | TODO |
+| project/US-000011 | Show the Knowledge Base Version on the Node Tooltip | DONE |
+| project/US-000012 | Upgrade the Knowledge Base to the Bundled Version | DONE |
 
 ## Update Center
 

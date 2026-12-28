@@ -17,6 +17,8 @@
 package ste.uzzo.nb;
 
 import java.io.IOException;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
@@ -48,6 +50,34 @@ class UzzoKnowledgeBaseNodeTest {
     @Test
     void display_name_is_the_knowledge_base_label() {
         then(node.getDisplayName()).isEqualTo("Uzzo Knowledge Base");
+    }
+
+    @Test
+    void tooltip_shows_the_knowledge_base_version() throws IOException {
+        writeVersion("**Version**: 0.0.3\n");
+
+        then(node.getShortDescription()).isEqualTo("Uzzo Knowledge Base v0.0.3");
+    }
+
+    @Test
+    void tooltip_shows_version_unknown_without_version_file() {
+        then(node.getShortDescription()).isEqualTo("Uzzo Knowledge Base version unknown");
+    }
+
+    @Test
+    void tooltip_shows_version_unknown_without_version_line() throws IOException {
+        writeVersion("# Uzzo Knowledge Base Version\n");
+
+        then(node.getShortDescription()).isEqualTo("Uzzo Knowledge Base version unknown");
+    }
+
+    @Test
+    void tooltip_follows_changes_to_the_version_file() throws IOException {
+        writeVersion("**Version**: 0.0.2\n");
+        then(node.getShortDescription()).isEqualTo("Uzzo Knowledge Base v0.0.2");
+
+        writeVersion("**Version**: 0.0.3\n");
+        then(node.getShortDescription()).isEqualTo("Uzzo Knowledge Base v0.0.3");
     }
 
     @Test
@@ -131,6 +161,16 @@ class UzzoKnowledgeBaseNodeTest {
 
         then(storiesNode.getChildren().getNodesCount(true)).isEqualTo(1);
         then(storiesNode.getChildren().getNodes(true)[0].getName()).isEqualTo("US-000001.md");
+    }
+
+    private void writeVersion(String text) throws IOException {
+        FileObject file = uzzDir.getFileObject("version.md");
+        if (file == null) {
+            file = uzzDir.createData("version.md");
+        }
+        try (OutputStream out = file.getOutputStream()) {
+            out.write(text.getBytes(StandardCharsets.UTF_8));
+        }
     }
 
     private Map<String, Node> children() {

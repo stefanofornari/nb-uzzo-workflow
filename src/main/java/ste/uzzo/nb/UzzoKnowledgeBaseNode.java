@@ -35,10 +35,17 @@ final class UzzoKnowledgeBaseNode extends FilterNode {
 
     private static final String ICON = "ste/uzzo/nb/lamp.png";
 
+    private final FileObject uzzDir;
     private final Action refreshAction;
     private final Action repairAction;
+    private final Action upgradeAction;
 
-    @Messages("UzzoKnowledgeBaseNode.displayName=Uzzo Knowledge Base")
+    @Messages({
+        "UzzoKnowledgeBaseNode.displayName=Uzzo Knowledge Base",
+        "# {0} - knowledge base version",
+        "UzzoKnowledgeBaseNode.version=Uzzo Knowledge Base v{0}",
+        "UzzoKnowledgeBaseNode.versionUnknown=Uzzo Knowledge Base version unknown"
+    })
     UzzoKnowledgeBaseNode(FileObject uzzDir) {
         this(uzzDir, DataFolder.findFolder(uzzDir).getNodeDelegate());
     }
@@ -53,8 +60,10 @@ final class UzzoKnowledgeBaseNode extends FilterNode {
                 return SectionNode.wrap(original);
             }
         });
+        this.uzzDir = uzzDir;
         this.refreshAction = new RefreshKnowledgeBaseAction(uzzDir);
         this.repairAction = new RepairKnowledgeBaseAction(uzzDir);
+        this.upgradeAction = new UpgradeKnowledgeBaseAction(uzzDir);
         disableDelegation(DELEGATE_SET_DISPLAY_NAME | DELEGATE_GET_DISPLAY_NAME);
         super.setDisplayName(Bundle.UzzoKnowledgeBaseNode_displayName());
     }
@@ -62,10 +71,20 @@ final class UzzoKnowledgeBaseNode extends FilterNode {
     @Override
     public Action[] getActions(boolean context) {
         Action[] actions = super.getActions(context);
-        Action[] result = Arrays.copyOf(actions, actions.length + 2);
+        Action[] result = Arrays.copyOf(actions, actions.length + 3);
         result[actions.length] = repairAction;
-        result[actions.length + 1] = refreshAction;
+        result[actions.length + 1] = upgradeAction;
+        result[actions.length + 2] = refreshAction;
         return result;
+    }
+
+    /** Shows the knowledge base version instead of the folder name. */
+    @Override
+    public String getShortDescription() {
+        String version = KnowledgeBaseVersion.of(uzzDir);
+        return version == null
+                ? Bundle.UzzoKnowledgeBaseNode_versionUnknown()
+                : Bundle.UzzoKnowledgeBaseNode_version(version);
     }
 
     @Override

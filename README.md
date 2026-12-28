@@ -18,6 +18,14 @@ into Netbeans.
 - **External changes** – the knowledge base is refreshed when a folder is
   expanded, and the **Refresh Knowledge Base** action refreshes the whole tree.
   This makes files created by external tools visible without restarting the IDE.
+- **Knowledge base version** – hovering over the Uzzo Knowledge Base node shows
+  the version recorded in `uzz/version.md` (e.g. `Uzzo Knowledge Base v0.0.3`),
+  or `version unknown` when the file is missing.
+- **Upgrade Knowledge Base** – upgrades the knowledge base to the version bundled
+  with the module. After a confirmation listing the version change and the files
+  involved, it replaces the bundled workflow skills (`kb`, `scope`, `story`,
+  `code`, `uzzo-init`) and `uzz/version.md`; custom skills and all articles are
+  left untouched. Grayed out when the knowledge base is already up to date.
 - **Clean tree** – hidden entries (names starting with `.`), OS metadata
   (`Thumbs.db`, `desktop.ini`), editor files (`*~`, `*.swp`, `*.swo`, `*.swx`,
   `.#*`, `#*#`) and temporary/backup files (`*.tmp`, `*.bak`) are omitted from

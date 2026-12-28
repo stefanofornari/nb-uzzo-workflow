@@ -175,7 +175,8 @@ final class KnowledgeBaseInitializer {
             incomplete.add("skills: " + e.getMessage());
         }
         for (String path : paths) {
-            if (path.startsWith("skills/")) {
+            // skills and the root-level version marker are copied verbatim
+            if (path.startsWith("skills/") || path.equals(KnowledgeBaseVersion.FILE_NAME)) {
                 validate(path, projectName);
                 try {
                     wanted.put(path, content.read(path));

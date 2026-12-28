@@ -27,7 +27,8 @@ import static org.assertj.core.api.BDDAssertions.then;
 
 /**
  * Guards the module metadata shown in the Plugins dialog and on the plugin
- * portal. The long description is HTML, while the short description must stay
+ * portal. The long description is an HTML fragment (no {@code <html>} wrapper,
+ * which the Plugins dialog adds itself), while the short description must stay
  * plain text because it is used in the plugin list.
  */
 class ModuleDescriptionTest {
@@ -42,12 +43,39 @@ class ModuleDescriptionTest {
     }
 
     @Test
-    void pom_long_description_is_html() throws Exception {
+    void pom_long_description_is_an_html_fragment() throws Exception {
         Document pom = parsePom();
         String description = pom.getElementsByTagName("description").item(0).getTextContent().trim();
 
-        then(description).startsWith("<html>");
-        then(description).contains("<ol>", "<li>", "</html>");
+        // the Plugins dialog adds its own <html> prefix; a nested <html> is malformed
+        then(description).startsWith("<p>").doesNotContain("<html>", "</html>");
+        then(description).contains("<ol>", "<li>");
+    }
+
+    @Test
+    void long_description_renders_without_warnings_in_the_plugins_dialog() throws Exception {
+        String description = parsePom().getElementsByTagName("description").item(0).getTextContent().trim();
+        java.util.List<java.util.logging.LogRecord> warnings = new java.util.ArrayList<>();
+        java.util.logging.Logger logger = java.util.logging.Logger.getLogger(org.openide.awt.HtmlRenderer.class.getName());
+        java.util.logging.Handler handler = new java.util.logging.Handler() {
+            @Override public void publish(java.util.logging.LogRecord r) { warnings.add(r); }
+            @Override public void flush() { }
+            @Override public void close() { }
+        };
+        logger.addHandler(handler);
+        try {
+            java.awt.image.BufferedImage image = new java.awt.image.BufferedImage(800, 50, java.awt.image.BufferedImage.TYPE_INT_RGB);
+            java.awt.Graphics2D g = image.createGraphics();
+            g.setFont(new java.awt.Font(java.awt.Font.DIALOG, java.awt.Font.PLAIN, 12));
+            // the Plugins dialog prefixes the description like this
+            org.openide.awt.HtmlRenderer.renderHTML("<html>Description : " + description, g, 0, 20, 800, 50,
+                    g.getFont(), java.awt.Color.BLACK, org.openide.awt.HtmlRenderer.STYLE_TRUNCATE, true);
+            g.dispose();
+        } finally {
+            logger.removeHandler(handler);
+        }
+
+        then(warnings).extracting(java.util.logging.LogRecord::getMessage).isEmpty();
     }
 
     private static Document parsePom() throws Exception {
