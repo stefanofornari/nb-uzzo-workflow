@@ -12,6 +12,8 @@ Technical notes for [Repair an Incomplete Knowledge Base and Report the Outcome]
 
 8. On the project node there is a single entry: `InitializeKnowledgeBaseAction` is "Initialize Uzzo Knowledge Base" while there is no `uzz` folder and becomes "Repair Uzzo Knowledge Base" (delegating to `RepairKnowledgeBaseAction`) once there is one. Initialize, Repair and Refresh all show the lamp icon through a popup presenter.
 
+9. The outcome report and the error message are shown with `FxDialog` (see project/US-000012 notes, point 8): `OutcomeReport` returns a `KnowledgeBaseMessage` (information, warning or error) instead of a `NotifyDescriptor`, and long reports scroll inside the dialog.
+
 ### Keywords
 - implementation-notes
 - repair

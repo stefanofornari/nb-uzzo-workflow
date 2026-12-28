@@ -25,7 +25,6 @@ import javax.swing.JMenuItem;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.netbeans.api.project.Project;
-import org.openide.NotifyDescriptor;
 import org.openide.filesystems.FileUtil;
 import org.openide.util.ContextAwareAction;
 import org.openide.util.Lookup;
@@ -109,10 +108,10 @@ class InitializeKnowledgeBaseActionTest {
 
     @Test
     void invoking_creates_the_knowledge_base() throws Exception {
-        NotifyDescriptor outcome = action(PROMPT_AS_IS).initialize(project());
+        KnowledgeBaseMessage outcome = action(PROMPT_AS_IS).initialize(project());
 
-        then(outcome.getMessageType()).isEqualTo(NotifyDescriptor.INFORMATION_MESSAGE);
-        then(outcome.getMessage().toString()).contains("created").contains("project/overview.md");
+        then(outcome.type()).isEqualTo(KnowledgeBaseMessage.Type.INFORMATION);
+        then(outcome.text()).contains("created").contains("project/overview.md");
         then(tempDir.resolve("uzz/stories")).isDirectory();
         then(tempDir.resolve("uzz/skills/kb/SKILL.md")).exists();
     }
@@ -121,10 +120,10 @@ class InitializeKnowledgeBaseActionTest {
     void failure_is_reported_as_an_error_naming_the_path() throws IOException {
         Path file = Files.writeString(tempDir.resolve("uzz"), "x");
 
-        NotifyDescriptor outcome = action(PROMPT_AS_IS).initialize(project());
+        KnowledgeBaseMessage outcome = action(PROMPT_AS_IS).initialize(project());
 
-        then(outcome.getMessageType()).isEqualTo(NotifyDescriptor.ERROR_MESSAGE);
-        then(outcome.getMessage().toString()).contains(file.toString());
+        then(outcome.type()).isEqualTo(KnowledgeBaseMessage.Type.ERROR);
+        then(outcome.text()).contains(file.toString());
     }
 
     @Test
@@ -141,10 +140,10 @@ class InitializeKnowledgeBaseActionTest {
             }
         };
 
-        NotifyDescriptor outcome = new InitializeKnowledgeBaseAction(unreadable, PROMPT_AS_IS).initialize(project());
+        KnowledgeBaseMessage outcome = new InitializeKnowledgeBaseAction(unreadable, PROMPT_AS_IS).initialize(project());
 
-        then(outcome.getMessageType()).isEqualTo(NotifyDescriptor.WARNING_MESSAGE);
-        then(outcome.getMessage().toString()).contains("incomplete");
+        then(outcome.type()).isEqualTo(KnowledgeBaseMessage.Type.WARNING);
+        then(outcome.text()).contains("incomplete");
         then(tempDir.resolve("uzz/stories")).isDirectory();
     }
 
@@ -178,7 +177,7 @@ class InitializeKnowledgeBaseActionTest {
 
     @Test
     void cancelling_the_dialog_creates_nothing() throws IOException {
-        NotifyDescriptor outcome = action(p -> null).initialize(project());
+        KnowledgeBaseMessage outcome = action(p -> null).initialize(project());
 
         then(outcome).isNull();
         then(tempDir.resolve("uzz")).doesNotExist();
@@ -189,12 +188,12 @@ class InitializeKnowledgeBaseActionTest {
         Files.writeString(tempDir.resolve("uzz"), "x");
         boolean[] asked = new boolean[1];
 
-        NotifyDescriptor outcome = action(p -> {
+        KnowledgeBaseMessage outcome = action(p -> {
             asked[0] = true;
             return p;
         }).initialize(project());
 
         then(asked[0]).isFalse();
-        then(outcome.getMessageType()).isEqualTo(NotifyDescriptor.ERROR_MESSAGE);
+        then(outcome.type()).isEqualTo(KnowledgeBaseMessage.Type.ERROR);
     }
 }

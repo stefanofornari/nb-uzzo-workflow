@@ -19,8 +19,8 @@ package ste.uzzo.nb;
 
 import java.io.IOException;
 import java.util.List;
-import org.openide.NotifyDescriptor;
 import org.openide.util.NbBundle.Messages;
+import ste.uzzo.nb.KnowledgeBaseMessage.Type;
 
 /** Describes the outcome of an initialization or repair for the user. */
 final class OutcomeReport {
@@ -37,9 +37,10 @@ final class OutcomeReport {
         "OutcomeReport.skipped=Skipped (already present):",
         "OutcomeReport.placeholders=Placeholders to fill:",
         "OutcomeReport.problems=Incomplete:",
+        "OutcomeReport.title=Uzzo Knowledge Base",
         "OutcomeReport.next=Next steps: fill the placeholders, then run the scope, story and code skills."
     })
-    static NotifyDescriptor of(KnowledgeBaseInitializer.Result result) {
+    static KnowledgeBaseMessage of(KnowledgeBaseInitializer.Result result) {
         StringBuilder text = new StringBuilder();
         boolean incomplete = !result.incomplete().isEmpty();
         text.append(incomplete ? Bundle.OutcomeReport_incomplete() : switch (result.kind()) {
@@ -54,12 +55,12 @@ final class OutcomeReport {
         if (result.kind() != KnowledgeBaseInitializer.Kind.COMPLETE) {
             text.append("\n\n").append(Bundle.OutcomeReport_next());
         }
-        return new NotifyDescriptor.Message(text.toString(),
-                incomplete ? NotifyDescriptor.WARNING_MESSAGE : NotifyDescriptor.INFORMATION_MESSAGE);
+        return new KnowledgeBaseMessage(incomplete ? Type.WARNING : Type.INFORMATION,
+                Bundle.OutcomeReport_title(), text.toString());
     }
 
-    static NotifyDescriptor failure(IOException e) {
-        return new NotifyDescriptor.Message(e.getMessage(), NotifyDescriptor.ERROR_MESSAGE);
+    static KnowledgeBaseMessage failure(IOException e) {
+        return new KnowledgeBaseMessage(Type.ERROR, Bundle.OutcomeReport_title(), e.getMessage());
     }
 
     private static void section(StringBuilder text, String title, List<String> items) {

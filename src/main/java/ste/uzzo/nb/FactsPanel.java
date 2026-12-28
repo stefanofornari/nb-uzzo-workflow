@@ -17,18 +17,19 @@
 
 package ste.uzzo.nb;
 
-import java.awt.GridBagConstraints;
-import java.awt.GridBagLayout;
-import java.awt.Insets;
-import javax.swing.JLabel;
-import javax.swing.JPanel;
-import javax.swing.JTextField;
-import org.openide.DialogDescriptor;
-import org.openide.DialogDisplayer;
-import org.openide.NotifyDescriptor;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.Dialog;
+import javafx.scene.control.Label;
+import javafx.scene.control.TextField;
+import javafx.scene.layout.ColumnConstraints;
+import javafx.scene.layout.GridPane;
+import javafx.scene.layout.Priority;
 import org.openide.util.NbBundle.Messages;
 
-/** Editable view of the {@link ProjectFacts} proposed from the pom. */
+/**
+ * Editable JavaFX view of the {@link ProjectFacts} proposed from the pom,
+ * shown with {@link FxDialog} before the knowledge base is initialized.
+ */
 @Messages({
     "FactsPanel.title=Initialize Uzzo Knowledge Base",
     "FactsPanel.intro=Values read from pom.xml. Edit or clear them; empty values stay placeholders.",
@@ -38,42 +39,33 @@ import org.openide.util.NbBundle.Messages;
     "FactsPanel.repository=Repository URL:",
     "FactsPanel.javaRelease=Java release:"
 })
-final class FactsPanel extends JPanel {
+final class FactsPanel extends GridPane {
 
-    private final JTextField name = new JTextField(30);
-    private final JTextField version = new JTextField(30);
-    private final JTextField summary = new JTextField(30);
-    private final JTextField repository = new JTextField(30);
-    private final JTextField javaRelease = new JTextField(30);
+    private final TextField name = new TextField();
+    private final TextField version = new TextField();
+    private final TextField summary = new TextField();
+    private final TextField repository = new TextField();
+    private final TextField javaRelease = new TextField();
 
+    /** To be created on the JavaFX thread. */
     FactsPanel(ProjectFacts proposed) {
-        super(new GridBagLayout());
-        GridBagConstraints c = new GridBagConstraints();
-        c.insets = new Insets(2, 4, 2, 4);
-        c.gridx = 0;
-        c.gridy = 0;
-        c.gridwidth = 2;
-        c.anchor = GridBagConstraints.WEST;
-        add(new JLabel(Bundle.FactsPanel_intro()), c);
-        c.gridwidth = 1;
-        row(c, 1, Bundle.FactsPanel_name(), name, proposed.name());
-        row(c, 2, Bundle.FactsPanel_version(), version, proposed.version());
-        row(c, 3, Bundle.FactsPanel_summary(), summary, proposed.summary());
-        row(c, 4, Bundle.FactsPanel_repository(), repository, proposed.repository());
-        row(c, 5, Bundle.FactsPanel_javaRelease(), javaRelease, proposed.javaRelease());
+        setHgap(8);
+        setVgap(6);
+        ColumnConstraints fields = new ColumnConstraints();
+        fields.setHgrow(Priority.ALWAYS);
+        fields.setMinWidth(320);
+        getColumnConstraints().addAll(new ColumnConstraints(), fields);
+        add(new Label(Bundle.FactsPanel_intro()), 0, 0, 2, 1);
+        row(1, Bundle.FactsPanel_name(), name, proposed.name());
+        row(2, Bundle.FactsPanel_version(), version, proposed.version());
+        row(3, Bundle.FactsPanel_summary(), summary, proposed.summary());
+        row(4, Bundle.FactsPanel_repository(), repository, proposed.repository());
+        row(5, Bundle.FactsPanel_javaRelease(), javaRelease, proposed.javaRelease());
     }
 
-    private void row(GridBagConstraints c, int y, String label, JTextField field, String value) {
+    private void row(int y, String label, TextField field, String value) {
         field.setText(value == null ? "" : value);
-        c.gridy = y;
-        c.gridx = 0;
-        c.fill = GridBagConstraints.NONE;
-        c.weightx = 0;
-        add(new JLabel(label), c);
-        c.gridx = 1;
-        c.fill = GridBagConstraints.HORIZONTAL;
-        c.weightx = 1;
-        add(field, c);
+        addRow(y, new Label(label), field);
     }
 
     /** The facts as currently edited; empty fields are absent. */
@@ -82,11 +74,20 @@ final class FactsPanel extends JPanel {
                 repository.getText(), javaRelease.getText());
     }
 
-    /** Shows the panel in a modal dialog; returns the edited facts, or null when cancelled. */
-    static ProjectFacts show(ProjectFacts proposed) {
+    /** The OK/Cancel dialog around the panel; to be created on the JavaFX thread. */
+    static Dialog<ProjectFacts> dialog(ProjectFacts proposed, boolean dark) {
         FactsPanel panel = new FactsPanel(proposed);
-        DialogDescriptor descriptor = new DialogDescriptor(panel, Bundle.FactsPanel_title());
-        Object result = DialogDisplayer.getDefault().notify(descriptor);
-        return result == NotifyDescriptor.OK_OPTION ? panel.facts() : null;
+        Dialog<ProjectFacts> dialog = new Dialog<>();
+        dialog.setTitle(Bundle.FactsPanel_title());
+        dialog.getDialogPane().setContent(panel);
+        dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+        dialog.setResultConverter(button -> button == ButtonType.OK ? panel.facts() : null);
+        FxDialog.style(dialog, dark);
+        return dialog;
+    }
+
+    /** Shows the dialog and waits; returns the edited facts, or null when cancelled. */
+    static ProjectFacts show(ProjectFacts proposed) {
+        return FxDialog.show(dark -> dialog(proposed, dark), Bundle.FactsPanel_title());
     }
 }

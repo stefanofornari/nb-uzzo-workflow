@@ -23,8 +23,6 @@ import javax.swing.AbstractAction;
 import javax.swing.Action;
 import javax.swing.JMenuItem;
 import org.netbeans.api.project.Project;
-import org.openide.DialogDisplayer;
-import org.openide.NotifyDescriptor;
 import org.openide.awt.ActionID;
 import org.openide.awt.ActionReference;
 import org.openide.awt.ActionRegistration;
@@ -96,15 +94,15 @@ public final class InitializeKnowledgeBaseAction extends AbstractAction implemen
             return;
         }
         RequestProcessor.getDefault().post(() -> {
-            NotifyDescriptor outcome = initialize(project);
+            KnowledgeBaseMessage outcome = initialize(project);
             if (outcome != null) {
-                DialogDisplayer.getDefault().notify(outcome);
+                FxDialog.show(outcome);
             }
         });
     }
 
     /** Initializes the knowledge base; returns the report to show, or null when the user cancelled. */
-    NotifyDescriptor initialize(Project project) {
+    KnowledgeBaseMessage initialize(Project project) {
         try {
             KnowledgeBaseInitializer.checkNotFile(project.getProjectDirectory());
             ProjectFacts facts = prompt.ask(ProjectFacts.fromPom(project.getProjectDirectory()));

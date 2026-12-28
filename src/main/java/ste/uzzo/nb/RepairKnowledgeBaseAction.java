@@ -21,8 +21,6 @@ import java.awt.event.ActionEvent;
 import java.io.IOException;
 import javax.swing.AbstractAction;
 import javax.swing.JMenuItem;
-import org.openide.DialogDisplayer;
-import org.openide.NotifyDescriptor;
 import org.openide.filesystems.FileObject;
 import org.openide.util.ImageUtilities;
 import org.openide.util.NbBundle.Messages;
@@ -59,11 +57,11 @@ final class RepairKnowledgeBaseAction extends AbstractAction implements Presente
 
     @Override
     public void actionPerformed(ActionEvent event) {
-        RequestProcessor.getDefault().post(() -> DialogDisplayer.getDefault().notify(repair()));
+        RequestProcessor.getDefault().post(() -> FxDialog.show(repair()));
     }
 
     /** Repairs the knowledge base; returns the report to show. */
-    NotifyDescriptor repair() {
+    KnowledgeBaseMessage repair() {
         FileObject projectDir = uzzDir.getParent();
         try {
             return OutcomeReport.of(KnowledgeBaseInitializer.initialize(

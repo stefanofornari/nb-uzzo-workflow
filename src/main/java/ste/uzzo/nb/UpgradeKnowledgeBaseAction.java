@@ -21,14 +21,13 @@ import java.io.IOException;
 import java.util.List;
 import javax.swing.AbstractAction;
 import javax.swing.JMenuItem;
-import org.openide.DialogDisplayer;
-import org.openide.NotifyDescriptor;
 import org.openide.awt.NotificationDisplayer;
 import org.openide.filesystems.FileObject;
 import org.openide.util.ImageUtilities;
 import org.openide.util.NbBundle.Messages;
 import org.openide.util.RequestProcessor;
 import org.openide.util.actions.Presenter;
+import ste.uzzo.nb.KnowledgeBaseMessage.Type;
 
 /**
  * Upgrades the knowledge base to the version bundled with the module, offered
@@ -85,10 +84,8 @@ final class UpgradeKnowledgeBaseAction extends AbstractAction implements Present
     @Override
     public void actionPerformed(ActionEvent event) {
         RequestProcessor.getDefault().post(() -> {
-            DialogDisplayer dialogs = DialogDisplayer.getDefault();
             try {
-                NotifyDescriptor confirmation = confirmation(plan());
-                if (dialogs.notify(confirmation) == NotifyDescriptor.OK_OPTION) {
+                if (FxDialog.show(confirmation(plan()))) {
                     KnowledgeBaseUpgrader.Result result = upgrade();
                     if (result.failed().isEmpty()) {
                         // the user has just confirmed the file list: a notification is enough
@@ -96,11 +93,11 @@ final class UpgradeKnowledgeBaseAction extends AbstractAction implements Present
                                 ImageUtilities.loadImageIcon(InitializeKnowledgeBaseAction.ICON, false),
                                 success(result), null);
                     } else {
-                        dialogs.notify(failure(result));
+                        FxDialog.show(failure(result));
                     }
                 }
             } catch (IOException e) {
-                dialogs.notify(OutcomeReport.failure(e));
+                FxDialog.show(OutcomeReport.failure(e));
             }
         });
     }
@@ -109,15 +106,14 @@ final class UpgradeKnowledgeBaseAction extends AbstractAction implements Present
         return KnowledgeBaseUpgrader.plan(uzzDir, content);
     }
 
-    NotifyDescriptor confirmation(KnowledgeBaseUpgrader.Plan plan) {
+    KnowledgeBaseMessage confirmation(KnowledgeBaseUpgrader.Plan plan) {
         StringBuilder text = new StringBuilder(Bundle.UpgradeKnowledgeBaseAction_confirm(
                 label(plan.installed()), label(plan.bundled())));
         section(text, Bundle.UpgradeKnowledgeBaseAction_replaced(), plan.replaced());
         section(text, Bundle.UpgradeKnowledgeBaseAction_removed(), plan.removed());
         section(text, Bundle.UpgradeKnowledgeBaseAction_kept(), plan.kept());
         text.append("\n\n").append(Bundle.UpgradeKnowledgeBaseAction_articles());
-        return new NotifyDescriptor.Confirmation(text.toString(), Bundle.UpgradeKnowledgeBaseAction_title(),
-                NotifyDescriptor.OK_CANCEL_OPTION, NotifyDescriptor.QUESTION_MESSAGE);
+        return new KnowledgeBaseMessage(Type.CONFIRMATION, Bundle.UpgradeKnowledgeBaseAction_title(), text.toString());
     }
 
     /** Upgrades the knowledge base and refreshes its tree. */
@@ -133,10 +129,10 @@ final class UpgradeKnowledgeBaseAction extends AbstractAction implements Present
     }
 
     /** Warning dialog listing what failed, so the user knows what to fix before retrying. */
-    static NotifyDescriptor failure(KnowledgeBaseUpgrader.Result result) {
+    static KnowledgeBaseMessage failure(KnowledgeBaseUpgrader.Result result) {
         StringBuilder text = new StringBuilder(Bundle.UpgradeKnowledgeBaseAction_incomplete());
         section(text, Bundle.UpgradeKnowledgeBaseAction_failed(), result.failed());
-        return new NotifyDescriptor.Message(text.toString(), NotifyDescriptor.WARNING_MESSAGE);
+        return new KnowledgeBaseMessage(Type.WARNING, Bundle.UpgradeKnowledgeBaseAction_title(), text.toString());
     }
 
     private static String label(String version) {

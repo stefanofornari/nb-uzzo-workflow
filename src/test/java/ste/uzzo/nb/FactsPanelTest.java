@@ -17,21 +17,50 @@
 
 package ste.uzzo.nb;
 
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.Dialog;
+import javafx.stage.Stage;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.testfx.framework.junit5.ApplicationExtension;
+import org.testfx.framework.junit5.Start;
+import org.testfx.util.WaitForAsyncUtils;
 
 import static org.assertj.core.api.BDDAssertions.then;
 
+@ExtendWith(ApplicationExtension.class)
 class FactsPanelTest {
 
-    @Test
-    void shows_the_proposed_facts_unchanged() {
-        ProjectFacts proposed = new ProjectFacts("App", "1.0", "Does things.", "https://x/y", "21");
+    @Start
+    void start(Stage stage) {
+        // JavaFX is started by TestFX; no stage needed
+    }
 
-        then(new FactsPanel(proposed).facts()).isEqualTo(proposed);
+    private static <T> T fx(java.util.concurrent.Callable<T> task) throws Exception {
+        return WaitForAsyncUtils.asyncFx(task).get();
     }
 
     @Test
-    void absent_facts_are_shown_empty_and_stay_absent() {
-        then(new FactsPanel(ProjectFacts.NONE).facts()).isEqualTo(ProjectFacts.NONE);
+    void shows_the_proposed_facts_unchanged() throws Exception {
+        ProjectFacts proposed = new ProjectFacts("App", "1.0", "Does things.", "https://x/y", "21");
+
+        then(fx(() -> new FactsPanel(proposed).facts())).isEqualTo(proposed);
+    }
+
+    @Test
+    void absent_facts_are_shown_empty_and_stay_absent() throws Exception {
+        then(fx(() -> new FactsPanel(ProjectFacts.NONE).facts())).isEqualTo(ProjectFacts.NONE);
+    }
+
+    @Test
+    void ok_returns_the_facts_and_cancel_returns_null() throws Exception {
+        ProjectFacts proposed = new ProjectFacts("App", "1.0", null, null, null);
+
+        Dialog<ProjectFacts> dialog = fx(() -> FactsPanel.dialog(proposed, false));
+
+        then(dialog.getTitle()).isEqualTo("Initialize Uzzo Knowledge Base");
+        then(dialog.getDialogPane().getButtonTypes()).containsExactly(ButtonType.OK, ButtonType.CANCEL);
+        then(fx(() -> dialog.getResultConverter().call(ButtonType.OK))).isEqualTo(proposed);
+        then(fx(() -> dialog.getResultConverter().call(ButtonType.CANCEL))).isNull();
     }
 }

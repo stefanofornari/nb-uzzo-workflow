@@ -24,7 +24,6 @@ import java.util.Map;
 import javax.swing.Action;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import org.openide.NotifyDescriptor;
 import org.openide.filesystems.FileObject;
 import org.openide.filesystems.FileUtil;
 
@@ -85,9 +84,9 @@ class UpgradeKnowledgeBaseActionTest {
     void confirmation_shows_the_version_change_and_the_files() throws IOException {
         UpgradeKnowledgeBaseAction action = new UpgradeKnowledgeBaseAction(uzz("0.0.2"), BUNDLE);
 
-        NotifyDescriptor confirmation = action.confirmation(action.plan());
+        KnowledgeBaseMessage confirmation = action.confirmation(action.plan());
 
-        then(confirmation.getMessage().toString())
+        then(confirmation.text())
                 .contains("v0.0.2 → v0.0.3").contains("skills/kb/SKILL.md").contains("version.md");
         then(tempDir.resolve("uzz/version.md")).hasContent("**Version**: 0.0.2\n");
     }
@@ -96,7 +95,7 @@ class UpgradeKnowledgeBaseActionTest {
     void confirmation_shows_unknown_for_an_unversioned_knowledge_base() throws IOException {
         UpgradeKnowledgeBaseAction action = new UpgradeKnowledgeBaseAction(uzz(null), BUNDLE);
 
-        then(action.confirmation(action.plan()).getMessage().toString()).contains("version unknown → v0.0.3");
+        then(action.confirmation(action.plan()).text()).contains("version unknown → v0.0.3");
     }
 
     @Test
@@ -126,9 +125,9 @@ class UpgradeKnowledgeBaseActionTest {
                 java.util.List.of("skills/kb/SKILL.md"), java.util.List.of(), java.util.List.of(),
                 java.util.List.of("skills/code/SKILL.md: missing"));
 
-        NotifyDescriptor report = UpgradeKnowledgeBaseAction.failure(result);
+        KnowledgeBaseMessage report = UpgradeKnowledgeBaseAction.failure(result);
 
-        then(report.getMessageType()).isEqualTo(NotifyDescriptor.WARNING_MESSAGE);
-        then(report.getMessage().toString()).contains("skills/code/SKILL.md: missing").doesNotContain("skills/kb/SKILL.md");
+        then(report.type()).isEqualTo(KnowledgeBaseMessage.Type.WARNING);
+        then(report.text()).contains("skills/code/SKILL.md: missing").doesNotContain("skills/kb/SKILL.md");
     }
 }

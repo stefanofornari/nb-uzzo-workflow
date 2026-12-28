@@ -226,17 +226,32 @@
             <version>${assertj.version}</version>
             <scope>test</scope>
         </dependency>
+        <!-- Compile-only: at runtime AtlantaFX and JavaFX controls come from
+             nb-javafx-toolkit's public atlantafx.** and javafx.** packages;
+             versions must match the toolkit's. -->
         <dependency>
-            <!-- Toolkit classes referenced at runtime by tests run on a flat classpath. -->
             <groupId>io.github.mkpaz</groupId>
             <artifactId>atlantafx-base</artifactId>
             <version>${atlantafx.version}</version>
-            <scope>test</scope>
+            <scope>provided</scope>
         </dependency>
         <dependency>
             <groupId>org.openjfx</groupId>
             <artifactId>javafx-controls</artifactId>
             <version>${javafx.version}</version>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testfx</groupId>
+            <artifactId>testfx-junit5</artifactId>
+            <version>4.0.18</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <!-- headless JavaFX for TestFX -->
+            <groupId>org.testfx</groupId>
+            <artifactId>openjfx-monocle</artifactId>
+            <version>21.0.2</version>
             <scope>test</scope>
         </dependency>
         <dependency>
@@ -278,6 +293,11 @@
                 <configuration>
                     <systemPropertyVariables>
                         <java.awt.headless>true</java.awt.headless>
+                        <testfx.robot>glass</testfx.robot>
+                        <testfx.headless>true</testfx.headless>
+                        <glass.platform>Monocle</glass.platform>
+                        <monocle.platform>Headless</monocle.platform>
+                        <prism.order>sw</prism.order>
                     </systemPropertyVariables>
                     <argLine>--add-opens java.base/java.net=ALL-UNNAMED</argLine>
                 </configuration>

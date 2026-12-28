@@ -24,7 +24,6 @@ import java.util.Arrays;
 import javax.swing.Action;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import org.openide.NotifyDescriptor;
 import org.openide.filesystems.FileObject;
 import org.openide.filesystems.FileUtil;
 
@@ -66,11 +65,11 @@ class RepairKnowledgeBaseActionTest {
         Files.createDirectories(tempDir.resolve("uzz/stories"));
         Path scope = Files.writeString(tempDir.resolve("uzz/stories/scope.md"), "custom");
 
-        NotifyDescriptor outcome = action().repair();
+        KnowledgeBaseMessage outcome = action().repair();
 
         then(tempDir.resolve("uzz/project/overview.md")).exists();
         then(scope).hasContent("custom");
-        then(outcome.getMessage().toString()).contains("repaired").contains("stories/scope.md");
+        then(outcome.text()).contains("repaired").contains("stories/scope.md");
     }
 
     @Test
@@ -86,9 +85,9 @@ class RepairKnowledgeBaseActionTest {
     void a_complete_knowledge_base_is_reported_as_such() throws IOException {
         action().repair();
 
-        NotifyDescriptor outcome = action().repair();
+        KnowledgeBaseMessage outcome = action().repair();
 
-        then(outcome.getMessage().toString()).contains("already complete");
+        then(outcome.text()).contains("already complete");
     }
 
     @Test
@@ -96,9 +95,9 @@ class RepairKnowledgeBaseActionTest {
         Files.createDirectories(tempDir.resolve("uzz"));
         Files.writeString(tempDir.resolve("uzz/project"), "mine");
 
-        NotifyDescriptor outcome = action().repair();
+        KnowledgeBaseMessage outcome = action().repair();
 
-        then(outcome.getMessageType()).isEqualTo(NotifyDescriptor.ERROR_MESSAGE);
-        then(outcome.getMessage().toString()).contains(tempDir.resolve("uzz/project").toString());
+        then(outcome.type()).isEqualTo(KnowledgeBaseMessage.Type.ERROR);
+        then(outcome.text()).contains(tempDir.resolve("uzz/project").toString());
     }
 }

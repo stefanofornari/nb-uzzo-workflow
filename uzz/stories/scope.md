@@ -36,13 +36,14 @@ Functional domains:
   - [ ] Take articles and workflow skills from the `uzzo-workflow` dependency, copied verbatim.
   - [ ] Pre-fill project name, version, summary, repository, and toolchain from the Maven `pom.xml`, with user confirmation; leave unknown values as placeholders.
   - [ ] Offer **Repair Uzzo Knowledge Base** on incomplete knowledge bases and report created, skipped, placeholder, and incomplete items.
+  - [ ] Show the initialization and repair outcome, and errors, in JavaFX dialogs whose height is capped (long reports scroll).
 
 * **Knowledge Base Upgrade**:
   - [ ] Offer an **Upgrade Knowledge Base** action on the Uzzo Knowledge Base node context menu.
   - [ ] Read the installed version from `uzz/version.md`; treat a missing or unreadable file as a very old version.
   - [ ] Compare it numerically (e.g. `0.0.10` > `0.0.9`) with the version in the bundled `uzz/version.md`.
   - [ ] Gray out the action when the knowledge base is at the bundled version or newer (no downgrades).
-  - [ ] Before upgrading, ask for confirmation showing the version change (e.g. `v0.0.2 → v0.0.3`) and the files to be replaced.
+  - [ ] Before upgrading, ask for confirmation showing the version change (e.g. `v0.0.2 → v0.0.3`) and the files to be replaced, in a JavaFX dialog whose height is capped (long file lists scroll).
   - [ ] Replace only the bundled skill directories (`kb`, `scope`, `story`, `code`, `uzzo-init`) under `uzz/skills/`, verbatim from the bundle; keep any other skill directories untouched.
   - [ ] Write the bundled `uzz/version.md` at the knowledge base root.
   - [ ] Never modify `library/`, `project/`, or `stories/`.
@@ -74,6 +75,10 @@ Functional domains:
   - Project Overview: `uzz/project/overview.md`
   - Coding Standard: `uzz/project/coding_standard.md`
   - Development Framework: `uzz/project/development_framework.md`
+
+### Key Dependencies for Knowledge Base Dialogs
+* **JavaFX Toolkit** (`com.github.stefanofornari:nb-javafx-toolkit`) — provides JavaFX and the AtlantaFX Nord theme at runtime (public `javafx.**` and `atlantafx.**` packages); the toolkit has no generic dialog API, so the module's `FxDialog` follows the pattern of `UpdateCenterOptIn` (light or dark following the IDE, always on top). `javafx-controls` and `atlantafx-base` are compile-only (`provided`).
+* All module dialogs are JavaFX: messages and confirmations go through `FxDialog.show(KnowledgeBaseMessage)`, the facts form of initialization (`FactsPanel`) through the generic `FxDialog.show(factory, ...)`.
 
 ### Key Dependencies for Custom Update Center
 * **JavaFX Toolkit** (`com.github.stefanofornari:nb-javafx-toolkit`) — `ste.netbeans.javafx.UpdateCenterOptIn` for the shared opt-in dialog, registration, and catalog refresh (it brings AutoUpdate Services, Progress API, Utilities API, and Window System API transitively)
