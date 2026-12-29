@@ -70,8 +70,8 @@ Functional domains:
 
 ## Technical Context & Infrastructure
 
-* **Development Toolchain**: Java 17 + Maven, NetBeans Platform `RELEASE280`, Ikonli 12.3.1, JUnit 5
-* **Target Systems/Platforms**: NetBeans IDE (module packaged as `nbm`), NetBeans projects with an extensible logical view (Maven, Java SE, Java module, Ant freeform, Gradle, web, PHP, Java EE, Ant-based API support)
+* **Development Toolchain**: Java 17 + Maven, NetBeans Platform `RELEASE320`, Ikonli 12.3.1, JUnit 5
+* **Target Systems/Platforms**: NetBeans IDE 32 or later (module packaged as `nbm`; JavaFX is reliably available to modules only from NetBeans 32), NetBeans projects with an extensible logical view (Maven, Java SE, Java module, Ant freeform, Gradle, web, PHP, Java EE, Ant-based API support)
 * **Project Reference Docs**:
   - Project Overview: `uzz/project/overview.md`
   - Coding Standard: `uzz/project/coding_standard.md`

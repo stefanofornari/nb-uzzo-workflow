@@ -38,7 +38,7 @@ Decisions:
 * Editing references and keywords in the form (they are kept as they are).
 
 ## Technical Context & Infrastructure
-* **Development Toolchain**: Java 21, Maven, NetBeans Platform `RELEASE280`, JavaFX
+* **Development Toolchain**: Java 21, Maven, NetBeans Platform `RELEASE320`, JavaFX
 * **Target Systems/Platforms**: NetBeans IDE module (`nbm`)
 * **Project Reference Docs**:
   - Main Scope: [scope.md](../scope.md)
