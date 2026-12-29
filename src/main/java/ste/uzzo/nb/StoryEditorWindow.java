@@ -17,6 +17,7 @@
 package ste.uzzo.nb;
 
 import java.awt.BorderLayout;
+import java.awt.Image;
 import javafx.application.Platform;
 import javafx.embed.swing.JFXPanel;
 import javafx.scene.Scene;
@@ -63,11 +64,13 @@ public final class StoryEditorWindow extends TopComponent {
         return false;
     }
 
-    public static void show(FileObject file, UserStory story) {
+    /** @param icon the icon of the story node, shown on the editor tab */
+    public static void show(FileObject file, UserStory story, Image icon) {
         if (activate(file)) {
             return;
         }
         StoryEditorWindow window = new StoryEditorWindow(file, story);
+        window.setIcon(icon);
         Mode deck = WindowManager.getDefault().findMode(UzzoDeckHook.MODE_NAME);
         if (deck != null) {
             deck.dockInto(window);

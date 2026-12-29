@@ -18,6 +18,7 @@ package ste.uzzo.nb;
 
 import java.awt.EventQueue;
 import java.awt.event.ActionEvent;
+import java.beans.BeanInfo;
 import java.io.IOException;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -66,7 +67,8 @@ public final class OpenStoryAction extends AbstractAction {
         try {
             UserStory story = new UserStoryMarkdown().parse(file.asText("UTF-8"));
             story.domain(StoryFiles.domain(file));
-            EventQueue.invokeLater(() -> StoryEditorWindow.show(file, story));
+            EventQueue.invokeLater(() -> StoryEditorWindow.show(
+                    file, story, node.getIcon(BeanInfo.ICON_COLOR_16x16)));
         } catch (IOException | IllegalArgumentException x) {
             LOG.log(Level.INFO, "Cannot show " + file.getPath() + " in the story editor", x);
             openAsMarkup();
