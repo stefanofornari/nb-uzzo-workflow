@@ -16,19 +16,31 @@
  */
 package ste.uzzo.nb;
 
+import java.awt.Image;
 import javax.swing.Action;
 import org.openide.filesystems.FileObject;
 import org.openide.nodes.FilterNode;
 import org.openide.nodes.Node;
 
-/** A user story file: double-click opens it in the story editor. */
+/** A user story file: has the stories icon and opens in the story editor. */
 public final class StoryNode extends FilterNode {
 
     private final Action open;
+    private final Image icon = SectionNode.storiesIcon();
 
     public StoryNode(Node original, FileObject file) {
         super(original);
         this.open = new OpenStoryAction(original, file);
+    }
+
+    @Override
+    public Image getIcon(int type) {
+        return icon;
+    }
+
+    @Override
+    public Image getOpenedIcon(int type) {
+        return icon;
     }
 
     @Override

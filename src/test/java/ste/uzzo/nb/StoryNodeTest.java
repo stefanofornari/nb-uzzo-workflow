@@ -16,10 +16,13 @@
  */
 package ste.uzzo.nb;
 
+import java.beans.BeanInfo;
 import java.io.IOException;
 import org.junit.jupiter.api.Test;
 import org.openide.filesystems.FileObject;
 import org.openide.filesystems.FileUtil;
+import org.openide.nodes.AbstractNode;
+import org.openide.nodes.Children;
 import org.openide.nodes.Node;
 
 import static org.assertj.core.api.BDDAssertions.then;
@@ -36,6 +39,20 @@ class StoryNodeTest {
 
         then(child(folder, "US-000013").getPreferredAction()).isInstanceOf(OpenStoryAction.class);
         then(child(folder, "notes").getPreferredAction()).isNotInstanceOf(OpenStoryAction.class);
+    }
+
+    @Test
+    void a_story_file_has_its_own_icon() throws IOException {
+        FileObject uzz = FileUtil.createMemoryFileSystem().getRoot().createFolder("uzz");
+        FileObject file = FileUtil.createData(uzz, "stories/editor/US-000013/US-000013.md");
+        Node original = new AbstractNode(Children.LEAF);
+
+        Node story = new StoryNode(original, file);
+
+        then(story.getIcon(BeanInfo.ICON_COLOR_16x16))
+                .isNotSameAs(original.getIcon(BeanInfo.ICON_COLOR_16x16));
+        then(story.getOpenedIcon(BeanInfo.ICON_COLOR_16x16))
+                .isSameAs(story.getIcon(BeanInfo.ICON_COLOR_16x16));
     }
 
     private static Node child(Node parent, String name) {
