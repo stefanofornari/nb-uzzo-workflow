@@ -49,6 +49,11 @@ class SectionNodeTest {
         return false;
     }
 
+    @Test
+    void the_stories_icon_is_available_to_the_story_editor() {
+        then(hasVisiblePixels(SectionNode.storiesIcon())).isTrue();
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {"library", "project", "skills", "stories"})
     void known_sections_get_an_icon_node(String name) {

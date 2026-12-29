@@ -57,6 +57,11 @@ final class SectionNode extends FilterNode {
                 : new SectionNode(original, ikon);
     }
 
+    /** The icon of the stories folder, also used for story editor tabs. */
+    static Image storiesIcon() {
+        return render(ICONS.get("stories"));
+    }
+
     @Override
     public Image getIcon(int type) {
         return icon;

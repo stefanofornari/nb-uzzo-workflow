@@ -71,6 +71,7 @@ public final class StoryEditorWindow extends TopComponent {
         this.file = file;
         this.story = story;
         setName(file.getName());
+        setIcon(SectionNode.storiesIcon());
         setDisplayName(file.getName());
         setToolTipText(file.getPath());
         setLayout(new BorderLayout());
@@ -104,13 +105,11 @@ public final class StoryEditorWindow extends TopComponent {
         return false;
     }
 
-    /** @param icon the icon of the story node, shown on the editor tab */
-    public static void show(FileObject file, UserStory story, Image icon) {
+    public static void show(FileObject file, UserStory story) {
         if (activate(file)) {
             return;
         }
         StoryEditorWindow window = new StoryEditorWindow(file, story);
-        window.setIcon(icon);
         Mode deck = WindowManager.getDefault().findMode(UzzoDeckHook.MODE_NAME);
         if (deck != null) {
             deck.dockInto(window);
