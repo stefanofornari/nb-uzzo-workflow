@@ -101,6 +101,33 @@
                 </exclusion>
             </exclusions>
         </dependency>
+        <!-- UserStoryEditor; to move into nb-javafx-toolkit. What the toolkit
+             already provides is excluded. -->
+        <dependency>
+            <groupId>com.github.stefanofornari</groupId>
+            <artifactId>ste-fx-controls</artifactId>
+            <version>0.0.0-SNAPSHOT</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.openjfx</groupId>
+                    <artifactId>*</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>io.github.mkpaz</groupId>
+                    <artifactId>*</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.kordamp.ikonli</groupId>
+                    <artifactId>*</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-swing</artifactId>
+            <version>${javafx.version}</version>
+            <scope>provided</scope>
+        </dependency>
         <dependency>
             <groupId>org.kordamp.ikonli</groupId>
             <artifactId>ikonli-swing</artifactId>

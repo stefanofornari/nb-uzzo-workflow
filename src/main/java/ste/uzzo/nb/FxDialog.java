@@ -139,7 +139,7 @@ final class FxDialog {
         return new Image(FxDialog.class.getResource(UpdateCenterSetup.LOGO_RESOURCE).toExternalForm());
     }
 
-    private static String stylesheet(boolean dark) {
+    public static String stylesheet(boolean dark) {
         Theme theme = dark ? new NordDark() : new NordLight();
         // resolved here: JavaFX may not see the classes of this module
         return theme.getClass().getResource(theme.getUserAgentStylesheet()).toExternalForm();

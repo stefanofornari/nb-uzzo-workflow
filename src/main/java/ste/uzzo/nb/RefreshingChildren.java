@@ -49,9 +49,17 @@ class RefreshingChildren extends FilterNode.Children {
     @Override
     protected Node copyNode(Node original) {
         if (original.getCookie(DataFolder.class) == null) {
-            return new FilterNode(original);
+            return copyFile(original);
         }
         return new FilterNode(original, new RefreshingChildren(original));
+    }
+
+    private static Node copyFile(Node original) {
+        DataObject dataObject = original.getCookie(DataObject.class);
+        if (dataObject != null && StoryFiles.isUserStory(dataObject.getPrimaryFile())) {
+            return new StoryNode(original, dataObject.getPrimaryFile());
+        }
+        return new FilterNode(original);
     }
 
     @Override

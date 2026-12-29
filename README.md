@@ -13,6 +13,8 @@ into Netbeans.
   the `Projects/<type>/Nodes` extension point: Maven, Java SE, Java module, Ant
   freeform, Gradle, web, PHP, Java EE, and Ant-based API support. Project types
   with a closed logical view cannot be extended by a module.
+- **Story editor** – double-clicking a user story (`US-NNNNNN.md`) opens it in a
+  form, read-only for now; a story that cannot be parsed opens as markup.
 - **Dedicated deck** – documents opened from inside `uzz` are docked into a
   separate editor deck on the right of the IDE instead of the central editor deck.
 - **External changes** – the knowledge base is refreshed when a folder is
