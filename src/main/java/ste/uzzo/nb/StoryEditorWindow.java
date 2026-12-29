@@ -18,6 +18,7 @@ package ste.uzzo.nb;
 
 import java.awt.BorderLayout;
 import java.awt.EventQueue;
+import java.awt.Image;
 import java.io.IOException;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -30,7 +31,6 @@ import org.openide.DialogDisplayer;
 import org.openide.NotifyDescriptor;
 import org.openide.filesystems.FileObject;
 import org.openide.util.NbBundle.Messages;
-import org.openide.util.RequestProcessor;
 import org.openide.util.lookup.AbstractLookup;
 import org.openide.util.lookup.InstanceContent;
 import org.openide.windows.Mode;
@@ -52,7 +52,6 @@ import ste.fx.control.userstory.UserStoryEditor;
     "StoryEditorWindow.save=Save",
     "StoryEditorWindow.discard=Discard",
     "StoryEditorWindow.cancel=Cancel",
-    "StoryEditorWindow.saveFailedTitle=User Story Editor",
     "# {0} - file name",
     "# {1} - reason",
     "StoryEditorWindow.saveFailed={0} could not be saved: {1}"
@@ -81,14 +80,6 @@ public final class StoryEditorWindow extends TopComponent {
 
         boolean dark = UIManager.getBoolean("nb.dark.theme");  // Swing: read it before changing thread
         panel = new JFXPanel();
-        panel.setFocusable(true);
-        // the embedded scene shows caret and focus only while the panel owns the Swing focus
-        panel.addMouseListener(new java.awt.event.MouseAdapter() {
-            @Override
-            public void mousePressed(java.awt.event.MouseEvent event) {
-                panel.requestFocusInWindow();
-            }
-        });
         add(panel, BorderLayout.CENTER);
         Platform.setImplicitExit(false);
         Platform.runLater(() -> panel.setScene(scene(story, dark)));
@@ -124,17 +115,6 @@ public final class StoryEditorWindow extends TopComponent {
     }
 
     @Override
-    protected void componentActivated() {
-        super.componentActivated();
-        panel.requestFocusInWindow();  // NetBeans focuses the TopComponent itself
-    }
-
-    @Override
-    public boolean requestFocusInWindow() {
-        return panel.requestFocusInWindow();
-    }
-
-    @Override
     public boolean canClose() {
         if (!isModified()) {
             return true;
@@ -153,7 +133,12 @@ public final class StoryEditorWindow extends TopComponent {
                 savable.save();
                 return true;
             } catch (IOException x) {
-                return false;  // already reported
+                // saving from here, NetBeans does not report it
+                LOG.log(Level.INFO, "Cannot save " + file.getPath(), x);
+                DialogDisplayer.getDefault().notify(new NotifyDescriptor.Message(
+                        Bundle.StoryEditorWindow_saveFailed(file.getNameExt(), x.getMessage()),
+                        NotifyDescriptor.ERROR_MESSAGE));
+                return false;
             }
         }
         if (discard.equals(answer)) {
@@ -187,17 +172,8 @@ public final class StoryEditorWindow extends TopComponent {
     }
 
     private void save() throws IOException {
-        try {
-            StorySaver.save(file, story);
-        } catch (IOException x) {
-            LOG.log(Level.INFO, "Cannot save " + file.getPath(), x);
-            String reason = x.getMessage();
-            RequestProcessor.getDefault().post(() -> FxDialog.show(new KnowledgeBaseMessage(
-                    KnowledgeBaseMessage.Type.ERROR,
-                    Bundle.StoryEditorWindow_saveFailedTitle(),
-                    Bundle.StoryEditorWindow_saveFailed(file.getNameExt(), reason))));
-            throw x;
-        }
+        // on failure NetBeans reports the exception itself (Ctrl+S, Save All)
+        StorySaver.save(file, story);
         EventQueue.invokeLater(() -> {
             if (savable != null) {
                 content.remove(savable);
