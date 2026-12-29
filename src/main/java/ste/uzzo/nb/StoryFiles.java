@@ -39,7 +39,8 @@ public final class StoryFiles {
         return domain == null ? "" : domain;
     }
 
-    private static FileObject storiesFolder(FileObject file) {
+    /** The {@code uzz/stories} folder containing the file, or null. */
+    public static FileObject storiesFolder(FileObject file) {
         for (FileObject f = file.getParent(); f != null; f = f.getParent()) {
             if ("stories".equals(f.getNameExt()) && f.getParent() != null
                     && UzzoKnowledgeBaseNodeFactory.FOLDER_NAME.equals(f.getParent().getNameExt())) {
