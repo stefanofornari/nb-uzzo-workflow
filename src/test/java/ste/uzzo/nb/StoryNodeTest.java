@@ -18,6 +18,9 @@ package ste.uzzo.nb;
 
 import java.beans.BeanInfo;
 import java.io.IOException;
+import java.util.Arrays;
+import java.util.Objects;
+import javax.swing.Action;
 import org.junit.jupiter.api.Test;
 import org.openide.filesystems.FileObject;
 import org.openide.filesystems.FileUtil;
@@ -53,6 +56,42 @@ class StoryNodeTest {
                 .isNotSameAs(original.getIcon(BeanInfo.ICON_COLOR_16x16));
         then(story.getOpenedIcon(BeanInfo.ICON_COLOR_16x16))
                 .isSameAs(story.getIcon(BeanInfo.ICON_COLOR_16x16));
+    }
+
+    @Test
+    void a_story_offers_open_as_markup_and_open_as_plain_text() throws IOException {
+        Node folder = storyFolder();
+
+        then(actions(child(folder, "US-000013")))
+                .hasAtLeastOneElementOfType(OpenAsMarkupAction.class)
+                .hasAtLeastOneElementOfType(OpenAsPlainTextAction.class);
+    }
+
+    @Test
+    void other_files_do_not_offer_open_as_markup_or_plain_text() throws IOException {
+        Node folder = storyFolder();
+
+        then(actions(child(folder, "notes")))
+                .noneMatch(a -> a instanceof OpenAsMarkupAction || a instanceof OpenAsPlainTextAction);
+    }
+
+    @Test
+    void the_generic_open_item_is_replaced_on_a_story() throws IOException {
+        Node folder = storyFolder();
+
+        then(actions(child(folder, "US-000013")))
+                .noneMatch(a -> a.getClass().getName().equals("org.openide.actions.OpenAction"));
+    }
+
+    private static Node storyFolder() throws IOException {
+        FileObject uzz = FileUtil.createMemoryFileSystem().getRoot().createFolder("uzz");
+        FileUtil.createData(uzz, "stories/editor/US-000013/US-000013.md");
+        FileUtil.createData(uzz, "stories/editor/US-000013/notes.md");
+        return child(child(child(new UzzoKnowledgeBaseNode(uzz), "stories"), "editor"), "US-000013");
+    }
+
+    private static Action[] actions(Node node) {
+        return Arrays.stream(node.getActions(true)).filter(Objects::nonNull).toArray(Action[]::new);
     }
 
     private static Node child(Node parent, String name) {

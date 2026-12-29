@@ -17,20 +17,31 @@
 package ste.uzzo.nb;
 
 import java.awt.Image;
+import java.util.ArrayList;
+import java.util.List;
 import javax.swing.Action;
 import org.openide.filesystems.FileObject;
 import org.openide.nodes.FilterNode;
 import org.openide.nodes.Node;
 
-/** A user story file: has the stories icon and opens in the story editor. */
+/**
+ * A user story file: has the stories icon, opens in the story editor and offers
+ * "Open as Markup" and "Open as plain text" in place of the generic "Open".
+ */
 public final class StoryNode extends FilterNode {
 
     private final Action open;
+    private static final String GENERIC_OPEN = "org.openide.actions.OpenAction";
+
+    private final Action markup;
+    private final Action plainText;
     private final Image icon = SectionNode.storiesIcon();
 
     public StoryNode(Node original, FileObject file) {
         super(original);
         this.open = new OpenStoryAction(original, file);
+        this.markup = new OpenAsMarkupAction(original);
+        this.plainText = new OpenAsPlainTextAction(file);
     }
 
     @Override
@@ -46,5 +57,16 @@ public final class StoryNode extends FilterNode {
     @Override
     public Action getPreferredAction() {
         return open;
+    }
+
+    @Override
+    public Action[] getActions(boolean context) {
+        List<Action> actions = new ArrayList<>(List.of(open, markup, plainText));
+        for (Action action : super.getActions(context)) {
+            if (action == null || !action.getClass().getName().equals(GENERIC_OPEN)) {
+                actions.add(action);
+            }
+        }
+        return actions.toArray(Action[]::new);
     }
 }

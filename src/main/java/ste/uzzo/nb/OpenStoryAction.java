@@ -22,7 +22,6 @@ import java.io.IOException;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import javax.swing.AbstractAction;
-import org.openide.cookies.OpenCookie;
 import org.openide.filesystems.FileObject;
 import org.openide.nodes.Node;
 import org.openide.util.NbBundle.Messages;
@@ -69,18 +68,11 @@ public final class OpenStoryAction extends AbstractAction {
             EventQueue.invokeLater(() -> StoryEditorWindow.show(file, story));
         } catch (IOException | IllegalArgumentException x) {
             LOG.log(Level.INFO, "Cannot show " + file.getPath() + " in the story editor", x);
-            openAsMarkup();
+            OpenAsMarkupAction.open(node);
             FxDialog.show(new KnowledgeBaseMessage(
                     KnowledgeBaseMessage.Type.WARNING,
                     Bundle.OpenStoryAction_failedTitle(),
                     Bundle.OpenStoryAction_failed(file.getNameExt(), x.getMessage())));
-        }
-    }
-
-    private void openAsMarkup() {
-        OpenCookie cookie = node.getLookup().lookup(OpenCookie.class);
-        if (cookie != null) {
-            cookie.open();
         }
     }
 }

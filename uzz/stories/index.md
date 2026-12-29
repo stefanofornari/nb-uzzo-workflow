@@ -9,7 +9,7 @@
 | id | title | status |
 |----|-------|--------|
 | editor/US-000013 | Open a User Story in a Form Editor | WIP |
-| editor/US-000014 | Open a User Story as Markup or Plain Text | TODO |
+| editor/US-000014 | Open a User Story as Markup or Plain Text | DONE |
 | editor/US-000015 | Keep All Story Content in the Form Editor | TODO |
 | editor/US-000016 | Edit and Save a User Story | DONE |
 | editor/US-000017 | Resolve External Changes to an Open Story | TODO |
