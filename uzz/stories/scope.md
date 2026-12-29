@@ -12,6 +12,7 @@ Functional domains:
 - **Knowledge Base Initialization**: create or complete the `uzz` knowledge base of an existing Maven project from the IDE, programmatically (no LLM), equivalent to the `uzzo-init` skill and using the content shipped by the `uzzo-workflow` dependency.
 - **Knowledge Base Upgrade**: upgrade an existing `uzz` knowledge base to the version bundled with the module. The installed version is read from `uzz/version.md` (a missing or unreadable file means a very old version) and compared numerically with the bundled `uzz/version.md`. For version 0.0.3, upgrading replaces only the bundled workflow skills and the version file; articles are never touched. Like the other Projects view context-menu capabilities, its stories belong to the `project` story domain.
 - **Custom Update Center Opt-In**: prompt the user once on first IDE startup to opt in to the Uzzo Workflow custom NetBeans Update Center for receiving plugin updates.
+- **User Story Editor**: edit user stories in a form instead of raw markdown. See the [editor domain scope](editor/scope.md).
 
 ## In-Scope Capabilities
 
@@ -65,7 +66,7 @@ Functional domains:
 * Version-specific migrations of articles (`library/`, `project/`, `stories/`) in future upgrades; added when a release needs one.
 * Downgrading a knowledge base newer than the bundled version.
 * Removing or upgrading custom (non-bundled) skills.
-* Editing the content of existing articles (initialization never modifies them).
+* Editing the content of existing articles during initialization (it never modifies them). Editing user stories is covered by the [editor domain scope](editor/scope.md).
 
 ## Technical Context & Infrastructure
 
