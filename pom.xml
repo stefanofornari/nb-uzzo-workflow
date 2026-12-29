@@ -101,12 +101,13 @@
                 </exclusion>
             </exclusions>
         </dependency>
-        <!-- UserStoryEditor; to move into nb-javafx-toolkit. What the toolkit
-             already provides is excluded. -->
+        <!-- Compile-only: at runtime UserStoryEditor comes from
+             nb-javafx-toolkit's public packages. -->
         <dependency>
             <groupId>com.github.stefanofornari</groupId>
             <artifactId>ste-fx-controls</artifactId>
             <version>0.0.0-SNAPSHOT</version>
+            <scope>provided</scope>
             <exclusions>
                 <exclusion>
                     <groupId>org.openjfx</groupId>
