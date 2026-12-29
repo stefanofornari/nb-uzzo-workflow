@@ -26,8 +26,8 @@ import org.openide.util.lookup.Lookups;
 import org.openide.windows.Mode;
 import org.openide.windows.TopComponent;
 import org.openide.windows.WindowManager;
-import ste.fx.controls.userstory.UserStory;
-import ste.fx.controls.userstory.UserStoryEditor;
+import ste.fx.control.userstory.UserStory;
+import ste.fx.control.userstory.UserStoryEditor;
 
 /**
  * Editor window showing one user story in a {@link UserStoryEditor}, read-only

@@ -27,8 +27,8 @@ import org.openide.filesystems.FileObject;
 import org.openide.nodes.Node;
 import org.openide.util.NbBundle.Messages;
 import org.openide.util.RequestProcessor;
-import ste.fx.controls.userstory.UserStory;
-import ste.fx.controls.userstory.UserStoryMarkdown;
+import ste.fx.control.userstory.UserStory;
+import ste.fx.control.userstory.UserStoryMarkdown;
 
 /**
  * Opens a user story in the story editor. A story that cannot be read or parsed
