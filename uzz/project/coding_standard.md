@@ -19,6 +19,7 @@ This standard applies to all Java source and tests in the `nb-uzzo-workflow` Net
 - Prefer `final` classes and fields where inheritance or mutation is not required.
 - Keep NetBeans API registrations (`@NodeFactory.Registration`, `@OnShowing`) on small, dedicated classes.
 - Expose only the package `ste.uzzo.nb` as a public package, as declared in the `nbm-maven-plugin` configuration.
+- Don't create private package class members; pick one of private, protected or public
 
 ## Testing Conventions
 
