@@ -50,7 +50,7 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <maven.compiler.release>21</maven.compiler.release>
         <netbeans.version>RELEASE280</netbeans.version>
-        <nb-javafx-toolkit.version>0.1.1-SNAPSHOT</nb-javafx-toolkit.version>
+        <nb-javafx-toolkit.version>0.1.2-SNAPSHOT</nb-javafx-toolkit.version>
         <atlantafx.version>2.1.0</atlantafx.version>
         <javafx.version>23.0.2</javafx.version>
         <ikonli.version>12.4.0</ikonli.version>
