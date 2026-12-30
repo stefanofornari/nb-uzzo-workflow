@@ -32,7 +32,8 @@ import ste.fx.control.userstory.UserStoryStatus;
 import static java.nio.charset.StandardCharsets.UTF_8;
 
 /**
- * Saves a user story edited in the form: writes the story file and updates the
+ * Saves a user story edited in the form: merges the edits into the story file
+ * (see {@link StoryMerger}) and updates the
  * row of the story in {@code uzz/stories/index.md}, leaving the other rows as
  * they are.
  */
@@ -50,7 +51,10 @@ public final class StorySaver {
      * @throws IOException if the story file or the index cannot be written
      */
     public static void save(FileObject file, UserStory story) throws IOException {
-        write(file, new UserStoryMarkdown().render(story));
+        String original = file.asText("UTF-8");
+        write(file, original.isBlank()
+                ? new UserStoryMarkdown().render(story)
+                : StoryMerger.merge(original, story));
         FileObject index = StoryFiles.storiesFolder(file).getFileObject(INDEX);
         if (index != null) {
             String qualifiedId = StoryFiles.domain(file) + "/" + file.getName();

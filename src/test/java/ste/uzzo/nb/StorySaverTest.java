@@ -88,6 +88,23 @@ class StorySaverTest {
     }
 
     @Test
+    void saving_a_closed_story_keeps_what_the_form_does_not_show() throws IOException {
+        write("uzz/stories/index.md", INDEX);
+        FileObject file = write("uzz/stories/editor/US-000016/US-000016.md", story()
+                .replace("TODO", "CLOSED")
+                .replace("```gherkin\n", "Read this first.\n\n```gherkin\nBackground:\n  Given a project\n\n")
+                .replace("### Keywords", "#### Open Questions\n- who reviews?\n\n### Keywords"));
+        UserStory story = new UserStoryMarkdown().parse(file.asText("UTF-8"));
+        story.domain("editor");
+        story.title("Edited");
+
+        StorySaver.save(file, story);
+
+        then(file.asText("UTF-8")).contains("CLOSED").contains("Read this first.")
+                .contains("Background:\n  Given a project").contains("#### Open Questions\n- who reviews?");
+    }
+
+    @Test
     void a_story_without_index_is_still_saved() throws IOException {
         FileObject file = write("uzz/stories/editor/US-000016/US-000016.md", story());
         UserStory story = new UserStoryMarkdown().parse(file.asText("UTF-8"));

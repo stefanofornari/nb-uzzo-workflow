@@ -8,7 +8,7 @@ Technical notes for [Edit and Save a User Story](US-000016.md).
 4. The close prompt (Save / Discard / Cancel) uses `DialogDisplayer`, not `FxDialog`: `canClose()` runs on the Event Dispatch Thread, where `FxDialog.show` must not be called. A failed Ctrl+S or Save All is reported by NetBeans itself (the exception is rethrown, so the window stays modified); no second dialog of ours. Only a failed save from the close prompt, which NetBeans does not report, is shown with `DialogDisplayer`.
 5. Domain is read-only via `domainEditable(false)`. `UserStoryEditor` has no switch to lock the ID field only, so the ID stays editable until editor/US-000018; an edited ID is saved into the heading but the file is not moved.
 6. The story is rendered on the thread that calls save (EDT), while the form changes it on the JavaFX thread; acceptable for a user-triggered save.
-7. Not verified automatically: tab marker, Ctrl+S, Save All and the close prompt; check them in the IDE. Content preservation depends on editor/US-000015 (still `TODO`).
+7. Not verified automatically: tab marker, Ctrl+S, Save All and the close prompt; check them in the IDE. Content preservation is delivered by editor/US-000015.
 8. No caret or focus border in the form: `org.netbeans.libs.javafx` exports `javafx.css.*` but not `javafx.css.converter`, so Ikonli `FontIcon` styling fails (`NoClassDefFoundError: SizeConverter`). Fixed in nb-javafx-toolkit 0.1.2 with patched `FontIcon`/`StackedFontIcon` using `javafx.css.StyleConverter`; this module needs that toolkit version.
 
 ### Keywords
